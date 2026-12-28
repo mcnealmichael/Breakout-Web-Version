@@ -36,11 +36,26 @@
             document.addEventListener("keydown", (e) => keys[e.key] = true);
             document.addEventListener("keyup", (e) => keys[e.key] = false);
             
-            canvas.addEventListener("pointermove", (e) => {
+            let dragging = false;
+
+            function movePaddle(e) {
                 const rect = canvas.getBoundingClientRect();
                 const scaleX = canvas.width / rect.width;
                 paddle.x = (e.clientX - rect.left) * scaleX - paddle.width / 2;
+            }
+
+            canvas.addEventListener("pointerdown", (e) => {
+                dragging = true;
+                canvas.setPointerCapture(e.pointerId);
+                movePaddle(e);
             });
+
+            canvas.addEventListener("pointermove", (e) => {
+                if(dragging || e.pointerType === "mouse") movePaddle(e);
+            });
+
+            canvas.addEventListener("pointerup", () => dragging = false);
+            canvas.addEventListener("pointercancel", () => dragging = false);
 
             function formatTime(seconds) {
                 const minutes = Math.floor(seconds / 60);
