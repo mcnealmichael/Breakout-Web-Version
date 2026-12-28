@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Breakout</title>
+        <Style>
+            body {
+                background: #111;
+                display: flex;
+                justify-content: center;
+            }
+
+            canvas {
+                background: rgb(20, 20, 40);
+            }
+        </Style>
+    </head>
+    <body>
+        <canvas id="game" width="800" height="600"></canvas>
+        <script>
+            const canvas = document.getElementById("game");
+            const ctx = canvas.getContext("2d");
+
+            const paddle = {x: 350, y: 560, width: 100, height: 15};
+            const keys = {}
+
+            let balls = [{x: 400, y: 200, vx: 4, vy: 4, radius:10}];
+            let startTime = performance.now();
+            let lastSpawn = startTime;
+            let gameOver = false;
+            let finalSeconds = 0;
+
+            document.addEventListener("keydown", (e) => keys[e.key] = true);
+            document.addEventListener("keyup", (e) => keys[e.key] = false);
+            
+            canvas.addEventListener("pointermove", (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / rect.width;
+                paddle.x = (e.clientX - rect.left) * scaleX - paddle.width / 2;
+            });
+
+            function formatTime(seconds) {
+                const minutes = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                return `${minutes}:${String(secs).padStart(2, "0")}`;
+            }
+
+            function restart() {
+                balls = [{x: 400, y: 200, vx: 4, vy: 4, radius: 10}];
+                startTime = performance.now();
+                lastSpawn = startTime;
+                gameOver = false;
+            }
+
+            canvas.addEventListener("click", () => {if(gameOver) restart();});
+            document.addEventListener("keydown", (e) => {if(e.key === "r" && gameOver) restart();});
+
+            function update() {
+                if(keys["ArrowLeft"]) paddle.x -= 8;
+                if(keys["ArrowRight"]) paddle.x += 8;
+                if(paddle.x < 0) paddle.x = 0;
+                if(paddle.x + paddle.width > 800) paddle.x = 800 - paddle.width;
+
+                const now = performance.now();
+                if(!gameOver && now - lastSpawn > 15000) {
+                    balls.push({x: 50 + Math.random() * 700, y: 100,
+                                vx: [-4, -3, 3, 4][Math.floor(Math.random() * 4)],
+                                vy: 4, radius: 10});
+                    lastSpawn = now;   
+                }
+
+                for(const ball of balls) {
+                    ball.x += ball.vx;
+                    ball.y += ball.vy;
+                    if(ball.x - ball.radius < 0 || ball.x + ball.radius > 800) ball.vx = -ball.vx;
+                    if(ball.y - ball.radius < 0) ball.vy = -ball.vy;
+                    if (ball.vy > 0 &&
+                        ball.x > paddle.x && ball.x < paddle.x + paddle.width &&
+                        ball.y + ball.radius > paddle.y && ball.y + ball.radius < paddle.y + paddle.height) {
+                        ball.vy = -ball.vy;
+                    }
+                }
+
+                balls = balls.filter(ball => ball.y - ball.radius <= 600);
+
+                if(balls.length === 0 && !gameOver) {
+                    gameOver = true;
+                    finalSeconds = Math.floor((now - startTime) / 1000);
+                }
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, 800, 600);
+                ctx.fillStyle = "white";
+                ctx.fillRect(paddle.x, paddle.y, paddle.width, paddle.height);
+
+                ctx.fillStyle = "rgb(255, 200, 50)";
+                for(const ball of balls) {
+                    ctx.beginPath();
+                    ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                const seconds = gameOver ? finalSeconds : Math.floor((performance.now() - startTime) / 1000);
+                ctx.fillStyle = "white";
+                ctx.font = "24px sans-serif";
+                ctx.fillText(`Time: ${formatTime(seconds)}  Balls: ${balls.length}`, 10, 30);
+
+                if(gameOver) {
+                    ctx.fillStyle = "rgb(255, 80, 80)";
+                    ctx.fillText(`You survived ${formatTime(finalSeconds)} - click or press R to restart`, 150, 300);
+                }
+            }
+
+            function loop() {
+                update();
+                draw();
+                requestAnimationFrame(loop);
+            }
+            loop();
+        </script>
+    </body>
+</html>
