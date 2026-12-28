@@ -8,7 +8,7 @@ A survival twist on the classic Breakout/Pong paddle game.  There are no bricks 
 * **Mouse or finger drag** moves the paddle too - works on phones
 * **R key or click/tap** restarts after game over
 
-### How it was build
+### How it was built
 1. **Python + Pygame** - the original game, typed and debugged piece by piece
 2. **Windows app** - packaged with PyInstaller; Messenger blocked the exe and Defender flagged the unsigned file
 3. **Web version** - translated to HTML/CSS/JavaScript canvas, touch control, responsive layout, published to GitHub Pages
@@ -18,7 +18,7 @@ A survival twist on the classic Breakout/Pong paddle game.  There are no bricks 
 * `requestAnimationFrame` game loop
 * Pointer events for mouse/touch, with scaling for phone screens
 
-### Posible next pieces
+### Possible next pieces
 * High-score saved in the browser
 * Ball speed that creeps up
 * Sound effects
