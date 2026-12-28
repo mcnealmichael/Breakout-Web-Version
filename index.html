@@ -32,6 +32,8 @@
             let lastSpawn = startTime;
             let gameOver = false;
             let finalSeconds = 0;
+            let speedMultiplier = 1;
+            let bestSeconds = Number(localStorage.getItem("breakoutBest")) || 0;
 
             document.addEventListener("keydown", (e) => keys[e.key] = true);
             document.addEventListener("keyup", (e) => keys[e.key] = false);
@@ -80,6 +82,8 @@
                 if(paddle.x + paddle.width > 800) paddle.x = 800 - paddle.width;
 
                 const now = performance.now();
+                const seconds = Math.floor((now - startTime) / 1000);
+                speedMultiplier = 1 + seconds / 100;
                 if(!gameOver && now - lastSpawn > 15000) {
                     balls.push({x: 50 + Math.random() * 700, y: 100,
                                 vx: [-4, -3, 3, 4][Math.floor(Math.random() * 4)],
@@ -88,8 +92,8 @@
                 }
 
                 for(const ball of balls) {
-                    ball.x += ball.vx;
-                    ball.y += ball.vy;
+                    ball.x += ball.vx * speedMultiplier;
+                    ball.y += ball.vy * speedMultiplier;
                     if(ball.x - ball.radius < 0 || ball.x + ball.radius > 800) ball.vx = -ball.vx;
                     if(ball.y - ball.radius < 0) ball.vy = -ball.vy;
                     if (ball.vy > 0 &&
@@ -104,6 +108,10 @@
                 if(balls.length === 0 && !gameOver) {
                     gameOver = true;
                     finalSeconds = Math.floor((now - startTime) / 1000);
+                    if(finalSeconds > bestSeconds) {
+                        bestSeconds = finalSeconds;
+                        localStorage.setItem("breakoutBest", bestSeconds);
+                    }
                 }
             }
 
@@ -127,6 +135,7 @@
                 if(gameOver) {
                     ctx.fillStyle = "rgb(255, 80, 80)";
                     ctx.fillText(`You survived ${formatTime(finalSeconds)} - click or press R to restart`, 150, 300);
+                    ctx.fillText("Best: " + formatTime(bestSeconds), 20, 60)
                 }
             }
 
