@@ -1,7 +1,7 @@
 # Breakout - Survival
 **Play it here:** <https://mcnealmichael.github.io/Breakout-Web-Version/>
 
-A survival twist on the classic Breakout/Pong paddle game.  There are no bricks to break - your job is to keep every ball alive.  A new ball drops in every 15 seconds, so the longer you last, the harder it gets.  Miss a ball and it's gone, but you keep playing with the ones left.  The game ends only when the last ball drops, and the screen shows how long you survived.
+A survival twist on the classic Breakout/Pong paddle game.  There are no bricks to break - your job is to keep every ball alive.  A new ball drops in every 15 seconds, and ball speed crepps up, so the longer you last, the harder it gets.  Miss a ball and it's gone, but you keep playing with the ones left.  The game ends only when the last ball drops, and the screen shows how long you survived, and shows your high score, which is saved locally in your browser.
 
 ### How to play
 * **Arrow Keys** move the paddle on a computer
@@ -19,6 +19,4 @@ A survival twist on the classic Breakout/Pong paddle game.  There are no bricks 
 * Pointer events for mouse/touch, with scaling for phone screens
 
 ### Possible next pieces
-* High-score saved in the browser
-* Ball speed that creeps up
 * Sound effects
