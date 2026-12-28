@@ -20,3 +20,5 @@ A survival twist on the classic Breakout/Pong paddle game.  There are no bricks 
 
 ### Possible next pieces
 * Sound effects
+* Global leaderboard
+* Adding blocks and a points scoring system instead of time
